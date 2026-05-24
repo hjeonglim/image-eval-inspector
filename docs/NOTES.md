@@ -16,11 +16,12 @@ Build evaluation dashboard to diagnose whether model failures are due to:
 - Loaded Waymo parquet files:
   - `validation_camera_image_*.parquet` (raw images as bytes)
   - `validation_camera_box_*.parquet` (ground truth annotations)
-- Extracted 1000 frames, selected 100 random frames
+- Initial analysis uses first 100 sequential frames.
+  - Future work will include stratified sampling across diverse scenarios.
 
 ### Step 2: Match Images to Annotations
 
-- Key insight: unique frame = segment_context_name + frame_timestamp_micros + camera_name
+- Unique frame = segment_context_name + frame_timestamp_micros + camera_name
 - Matched images to ground truth by these 3 keys
 - One image can have multiple objects (multiple boxes)
 
@@ -62,8 +63,7 @@ Build evaluation dashboard to diagnose whether model failures are due to:
 ### How to Calculate IoU
 
 **Step 1: Convert center format to corners**
-center_x, center_y, width, height
-→ x1, y1, x2, y2
+center_x, center_y, width, height → x1, y1, x2, y2
 x1 = center_x - width/2
 y1 = center_y - height/2
 x2 = center_x + width/2
@@ -73,13 +73,13 @@ y2 = center_y + height/2
 overlap_x = min(x2_box1, x2_box2) - max(x1_box1, x1_box2)
 overlap_y = min(y2_box1, y2_box2) - max(y1_box1, y1_box2)
 if overlap_x < 0 or overlap_y < 0:
-intersection_area = 0
+    intersection_area = 0
 else:
-intersection_area = overlap_x \* overlap_y
+    intersection_area = overlap_x * overlap_y
 
 **Step 3: Calculate union**
-area_box1 = width1 _ height1
-area_box2 = width2 _ height2
+area_box1 = width1 * height1
+area_box2 = width2 * height2
 union_area = area_box1 + area_box2 - intersection_area
 
 **Step 4: Calculate IoU**
@@ -96,7 +96,6 @@ iou = intersection_area / union_area
 - High confidence (0.95) + Low IoU (0.1) = NEEDS INVESTIGATION
   - Could be: model hallucinating (false positive)
   - Could be: label is wrong (data quality issue)
-  - Don't assume, flag for review
 
 ---
 
