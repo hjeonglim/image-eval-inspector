@@ -27,13 +27,13 @@ Build evaluation dashboard to diagnose whether model failures are due to:
 
 ### Step 3: Extract Predictions
 
-- Ran YOLOv8 on 100 images
-- YOLOv8 output: bounding boxes + confidence scores
-- YOLOv8 classes (COCO): person, bicycle, car, etc.
+- Ran YOLOv26 on 100 images
+- YOLOv26 output: bounding boxes + confidence scores
+- YOLOv26 classes (COCO): person, bicycle, car, etc.
 
 ### Step 4: Standardize Formats
 
-- Converted YOLOv8 classes to Waymo classes:
+- Converted YOLOv26 classes to Waymo classes:
   - person (0) → pedestrian (2)
   - bicycle (1) → cyclist (3)
   - car (2) → vehicle (1)
@@ -47,7 +47,7 @@ Build evaluation dashboard to diagnose whether model failures are due to:
 
 - Frame 0: 23 GT boxes, 4 predictions
 - Frame 1: 21 GT boxes, 1 prediction
-- Observation: YOLOv8 misses many objects (low confidence threshold)
+- Observation: YOLOv26 misses many objects (low confidence threshold)
 - This is normal and expected
 
 ---
@@ -118,8 +118,29 @@ iou = intersection_area / union_area
 - matched_gt_idx (int | None): Assigned GT list index. None = False Positive.
 - matched_iou (float): Final validated IoU score (0.0 if unmatched).
 
-## Next: Phase 4
 
-- Implement matrix matching on frame[0].
-- Calculate metric quality flags (True Positives, False Positives, False Negatives).
-- Scale pipeline to 100 frames and analyze failure patterns on the dashboard.
+## Phase 4: Failure Analysis
+
+### Visual Inspection Findings
+Manually inspected missed pedestrian cases:
+
+1. **Small/distant pedestrians**
+   - Model misses pedestrians that appear very small
+   - Far from camera = few pixels = hard to detect
+
+2. **Cone misclassification**
+   - Traffic cones predicted as pedestrians
+   - COCO has no traffic cone class
+   - Model maps vertical shapes to closest class (person)
+
+### Root Cause: Both Data AND Model
+
+**Data issues:**
+- 100 sequential frames = low diversity
+- Traffic cones/signs not labeled in Waymo GT
+- Makes false positives look worse than they are
+
+**Model issues:**
+- No traffic cone class in COCO
+- COCO pedestrians are large/close-up
+- Waymo pedestrians are small/distant/occluded

@@ -1,12 +1,84 @@
-# image-eval-inspector
+# Image Eval Inspector
 
-## Results
+Evaluation dashboard for diagnosing computer vision model failures
+on autonomous driving data. Helps ML engineers distinguish between
+model problems and data quality issues.
 
-Analyzed 100 Waymo validation frames using YOLOv8 as reference model:
+---
 
-- **Precision**: 64.0% (when model detects, usually correct)
-- **Recall**: 10.1% (model misses 90% of objects)
-- **Root Cause**: Domain mismatch (COCO vs autonomous driving)
-- **Implication**: Model needs fine-tuning on driving data
+## Problem
 
-See [FINDINGS.md](docs/FINDINGS.md) for detailed analysis.
+When a computer vision model fails, is it because:
+
+- **Model is weak?** → improve training
+- **Data is bad?** → improve labels
+- **Both?** → prioritize correctly
+
+This tool answers that question systematically.
+
+---
+
+## What I Built
+
+- Loaded Waymo Open Dataset (camera images + ground truth annotations)
+- Ran YOLO26 object detection on 100 validation frames
+- Implemented IoU-based matching (predictions vs ground truth)
+- Calculated per-frame quality metrics (precision, recall, TP/FP/FN)
+- Analyzed failure patterns through class analysis + visual inspection
+
+---
+
+## Key Results
+
+### Overall Performance
+
+| Metric            | Value |
+| ----------------- | ----- |
+| Total Frames      | 100   |
+| Total GT Boxes    | 1,236 |
+| Total Predictions | 197   |
+| Precision         | 64.0% |
+| Recall            | 10.1% |
+
+### Per-Class Performance
+
+| Class      | Precision | Recall | TP  | FP  | FN  |
+| ---------- | --------- | ------ | --- | --- | --- |
+| Vehicle    | 96.9%     | 11.6%  | 126 | 4   | 963 |
+| Pedestrian | 0.0%      | 0.0%   | 0   | 59  | 156 |
+
+---
+
+## Key Findings
+
+Two distinct failure patterns identified through visual inspection:
+
+1. **Small/distant pedestrians missed**
+
+   - Model misses pedestrians that appear small in frame
+   - COCO training data has large close-up pedestrians
+   - Waymo has small, distant, occluded pedestrians
+
+2. **Traffic cones misclassified as pedestrians**
+   - COCO has no traffic cone class
+   - Model maps vertical shapes to closest known class
+
+### Root Cause: Both Data AND Model
+
+**Data issues:**
+
+- 100 sequential frames from single segment (low diversity)
+- Traffic cones/signs not labeled in Waymo ground truth
+- Limits evaluation accuracy
+
+**Model issues:**
+
+- No traffic cone class in COCO training data
+- Training distribution mismatch (close-up vs distant objects)
+
+---
+
+## Next Step
+
+- Scale to 1000+ diverse frames
+- Project 2: Language model evaluation
