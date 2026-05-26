@@ -45,7 +45,7 @@ Manually inspected missed pedestrian cases:
 
 ### Data Issues
 - Limited diversity: 100 sequential frames from single segment
-- Incomplete labels: traffic cones/signs not annotated in Waymo GT
+- Incomplete labels: traffic cones/signs not annotated in the 100 frames analyzed
 - Causes false positives to appear worse than they are
 
 ### Model Issues

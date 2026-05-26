@@ -1,7 +1,7 @@
 # Image Eval Inspector
 
-Evaluation dashboard for diagnosing computer vision model failures
-on autonomous driving data. Helps ML engineers distinguish between
+Analysis pipeline that evaluates YOLOv26 object detection on Waymo
+autonomous driving data. Helps ML engineers distinguish between
 model problems and data quality issues.
 
 ---
@@ -21,7 +21,7 @@ This tool answers that question systematically.
 ## What I Built
 
 - Loaded Waymo Open Dataset (camera images + ground truth annotations)
-- Ran YOLO26 object detection on 100 validation frames
+- Ran YOLOv26 object detection on 100 validation frames
 - Implemented IoU-based matching (predictions vs ground truth)
 - Calculated per-frame quality metrics (precision, recall, TP/FP/FN)
 - Analyzed failure patterns through class analysis + visual inspection
@@ -46,6 +46,7 @@ This tool answers that question systematically.
 | ---------- | --------- | ------ | --- | --- | --- |
 | Vehicle    | 96.9%     | 11.6%  | 126 | 4   | 963 |
 | Pedestrian | 0.0%      | 0.0%   | 0   | 59  | 156 |
+| Other      | 0.0%      | 0.0%   | 0   | 8   | 0   |
 
 ---
 
@@ -68,7 +69,8 @@ Two distinct failure patterns identified through visual inspection:
 **Data issues:**
 
 - 100 sequential frames from single segment (low diversity)
-- Traffic cones/signs not labeled in Waymo ground truth
+- Traffic cones/signs not labeled in the 100 frames analyzed
+  Further investigation needed to confirm if this applies to full Waymo dataset
 - Limits evaluation accuracy
 
 **Model issues:**
@@ -80,5 +82,13 @@ Two distinct failure patterns identified through visual inspection:
 
 ## Next Step
 
-- Scale to 1000+ diverse frames
-- Project 2: Language model evaluation
+- **Improve annotation coverage** by investigating whether
+  traffic cones/signs are labeled in other Waymo segments
+- **Scale to 1000+ diverse frames** with stratified sampling
+  (different segments, weather, time of day) to validate findings
+- **Build interactive dashboard** for visual exploration
+  of failure patterns per frame
+- **Test domain-specific model** fine-tune YOLOv26 on
+  Waymo data to measure impact of domain mismatch
+
+See [FINDINGS.md](docs/FINDINGS.md) for detailed analysis.
